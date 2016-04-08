@@ -5,4 +5,6 @@
 
 [Настройка среды выполнения](https://github.com/samarou/crm/wiki/Configuration)
 
+[Спецификация проекта](https://github.com/samarou/crm/wiki/Specification)
+
 *_Customer relationship management_
