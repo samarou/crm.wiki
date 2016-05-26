@@ -16,8 +16,15 @@
 Примеры аннотаций для методов:
 
 `@PreAuthorize("hasRole(USER)")`
-
 `@PreAuthorize("hasPrivilege('Customer', 'READ')")`
+`@PreAuthorize("hasRole(USER)")`
+`@PreAuthorize("hasPrivilege('Customer', 'READ') ")`
+`@PreAuthorize("hasPrivilege('sample.Contact', 'READ') or hasRole('ROOT')")`
+`@PreAuthorize("@mySecurityService.hasPermission('special')")`
+`@PreAuthorize("hasPermission(#objectId, 'ObjectType', 'READ')")` 
+`@PreFilter("filterObject.property  authentication.name")` 
+`@PostFilter ("filterObject.owner  authentication.name")` 
+`@PostFilter("hasPermission(filterObject, 'READ')")`
 
 **Принцип работы**
 
@@ -44,23 +51,13 @@ Row-level security реализован в виде ACL (Access Control List). �
 * C помощью аннотаций spring-security и выражения hasPermission. Таким образом, например, можно отфильтровать список объектов, принимаемых методом в виде параметра или возвращаемый методом. Фильтрация происходит только до или после выполнения метода, но не во время выборки данных из источника данных.
 
 Пример использования аннотаций:  
-
-`@PreAuthorize("hasRole(USER)")`
-`@PreAuthorize("hasPrivilege('Customer', 'READ')")`
-`@PreAuthorize("hasRole(USER)")`
-`@PreAuthorize("hasPrivilege('Customer', 'READ') ")`
-`@PreAuthorize("hasPrivilege('sample.Contact', 'READ') or hasRole('ROOT')")`
-`@PreAuthorize("@mySecurityService.hasPermission('special')")`
-`@PreAuthorize("hasPermission(#objectId, 'ObjectType', 'READ')")` 
-`@PreFilter("filterObject.property  authentication.name")` 
-`@PostFilter ("filterObject.owner  authentication.name")` 
-`@PostFilter("hasPermission(filterObject, 'READ')")`
+`@PreAuthorize("hasPermission(#objectId, 'ObjectType', 'READ')")`
+`@PostFilter("hasPermission(filterObject, 'WRITE')")`
 
 * С помощью аннотации из нашего модуля: AclObjectFilter. Эта аннотация позволяет применить ограничения доступа на уровне DAO. Достигается это путем внедрения фильтрующего условия в SQL запрос. 
 Пример использования аннотаций:
 
 `@AclObjectFilter`
-
 `@AclObjectFilter(@AclRule(type = Customer.class, permissions = {Permission.WRITE}, inherit = true))`
 
 Ограничение доступа (фильтрация) на уровне DAO пока что реализована только для Hibernate ORM. В SessionFactory на этапе инициализации внедряются фильтры для сущностей, отмеченных интерфейсом SecuredObject. Далее на DAO вешается аспект, выполняющий анализ аннотации AclObjectFilter и включающий (и выключающий  после выборки данных) фильтры выполняющие фильтрацию на основании ACL.
