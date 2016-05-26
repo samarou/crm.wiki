@@ -45,9 +45,16 @@ Row-level security реализован в виде ACL (Access Control List). �
 
 Пример использования аннотаций:  
 
-`@PreAuthorize("hasPermission(#objectId, 'ObjectType', 'READ')")`
-
-`@PostFilter("hasPermission(filterObject, 'WRITE')")`
+`@PreAuthorize("hasRole(USER)")`
+`@PreAuthorize("hasPrivilege('Customer', 'READ')")`
+`@PreAuthorize("hasRole(USER)")`
+`@PreAuthorize("hasPrivilege('Customer', 'READ') ")`
+`@PreAuthorize("hasPrivilege('sample.Contact', 'READ') or hasRole('ROOT')")`
+`@PreAuthorize("@mySecurityService.hasPermission('special')")`
+`@PreAuthorize("hasPermission(#objectId, 'ObjectType', 'READ')")` 
+`@PreFilter("filterObject.property  authentication.name")` 
+`@PostFilter ("filterObject.owner  authentication.name")` 
+`@PostFilter("hasPermission(filterObject, 'READ')")`
 
 * С помощью аннотации из нашего модуля: AclObjectFilter. Эта аннотация позволяет применить ограничения доступа на уровне DAO. Достигается это путем внедрения фильтрующего условия в SQL запрос. 
 Пример использования аннотаций:
